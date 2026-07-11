@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InShot Media - Coming Soon</title>
+  <meta name="description"
+    content="InShot Media website is currently under development. Crafting stories, building brands.">
+  <link rel="stylesheet" href="index.css">
+  <script>
+    function resizeApp() {
+      const container = document.querySelector('.main-container');
+      if (!container) return;
+      const baseWidth = 1024;
+      const baseHeight = 576;
+      const windowWidth = window.innerWidth;
+      const windowHeight = window.innerHeight;
+
+      const scaleX = windowWidth / baseWidth;
+      const scaleY = windowHeight / baseHeight;
+      const scale = Math.min(scaleX, scaleY);
+
+      if (windowWidth < 1024) {
+        container.style.removeProperty('--scale');
+        const footerBg = document.querySelector('.body-footer-bg');
+        if (footerBg) {
+          footerBg.style.top = '';
+          footerBg.style.height = '';
+        }
+        return;
+      }
+
+      container.style.setProperty('--scale', scale);
+
+      const footerBg = document.querySelector('.body-footer-bg');
+      if (footerBg) {
+        const footerTop = (windowHeight / 2) + (206 * scale);
+        footerBg.style.top = `${footerTop}px`;
+        footerBg.style.height = `${windowHeight - footerTop}px`;
+      }
+    }
+    window.addEventListener('resize', resizeApp);
+    window.addEventListener('DOMContentLoaded', resizeApp);
+  </script>
+</head>
+
+<body>
+  <div class="body-footer-bg"></div>
+  <div class="main-container" id="mainContainer">
+    <!-- =================================================================
+         SIGNATURE INTRO: "Focus Pull Reveal"
+         Everything visual (the photo + all ambient effects + content)
+         lives on this inner frame so its own blur/zoom "focus pull" can
+         animate without touching the outer .main-container's responsive
+         scale transform. Starts pre-focused (blurred + zoomed slightly),
+         then pulls sharp — no black cover, no wipe. -->
+    <div class="focus-frame pre-focus" id="focusFrame">
+
+      <!-- ambient: spotlight switching on and spilling warm light toward the headline
+           (fires the instant focus locks, synced with the shutter-pulse) -->
+      <div class="spotlight-glow" id="spotlightGlow" aria-hidden="true"></div>
+      <div class="spotlight-spill" id="spotlightSpill" aria-hidden="true"></div>
+
+      <!-- ambient: soft dappled light drifting under the palm leaves, like a breeze
+           (two offset layers moving at different speeds so it reads as real
+           fronds shifting rather than a single static pulse) -->
+      <div class="leaf-dapple" aria-hidden="true"></div>
+      <div class="leaf-dapple layer-2" aria-hidden="true"></div>
+
+      <!-- Always-on ambient: warm sunlight glints flickering through the
+           gaps between the palm fronds, like a breeze stirring the leaves -->
+      <div class="leaf-glints" aria-hidden="true">
+        <span class="leaf-glint g1"></span>
+        <span class="leaf-glint g2"></span>
+        <span class="leaf-glint g3"></span>
+        <span class="leaf-glint g4"></span>
+        <span class="leaf-glint g5"></span>
+        <span class="leaf-glint g6"></span>
+      </div>
+
+      <!-- Four extra brand-true ambient details layered on top of the photo,
+           tuned to be subtle enough to never distract from the headline, but
+           present enough that the page reads as genuinely alive on load —
+           no hover required. -->
+
+      <!-- 1) Camera: a curved glass reflection drifting slowly across the
+           front lens element, like ambient room light catching the glass -->
+      <div class="camera-lens-glint" aria-hidden="true"></div>
+
+      <!-- 2) Studio light: soft volumetric rays swaying gently from the bulb,
+           as if the lamp is genuinely casting a cone of light into the room -->
+      <div class="light-god-rays" aria-hidden="true"></div>
+
+      <!-- 3) Palm leaves: a broader, slower-moving frond shadow drifting
+           across the upper-left corner, like real foliage shifting in a
+           breeze and cutting the light differently moment to moment -->
+      <div class="leaf-shadow-sweep" aria-hidden="true"></div>
+
+      <!-- 4) Clapperboard: a quiet breathing glow along its edge plus a
+           couple of extra dust motes catching the key light nearby -->
+      <div class="clapper-glow-edge" aria-hidden="true"></div>
+
+      <!-- subtle always-on ambient: vignette + film grain for cinematic texture -->
+      <div class="cine-ambience" aria-hidden="true"></div>
+
+      <!-- crisp cursor-following spotlight glow (no transform on text, stays sharp) -->
+      <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+      <!-- floating sparkle field -->
+      <div class="sparkle-field" aria-hidden="true">
+        <span class="floaty s1"></span>
+        <span class="floaty s2"></span>
+        <span class="floaty s3"></span>
+        <span class="floaty s4"></span>
+        <span class="floaty clap1"></span>
+        <span class="floaty clap2"></span>
+        <span class="floaty clap3"></span>
+        <span class="floaty clap4"></span>
+      </div>
+
+      <!-- full-frame camera-shutter flash, fired on CTA click -->
+      <div class="shutter-flash" id="shutterFlash" aria-hidden="true"></div>
+
+      <!-- Camera hotspot: hover over the camera in the photo to see it
+           "take a shot" — autofocus brackets, an iris blink, a local flash,
+           and a little photo chip ejecting -->
+      <div class="camera-hotspot" id="cameraHotspot" aria-hidden="true">
+        <div class="camera-af" id="cameraAf">
+          <span class="tl"></span>
+          <span class="tr"></span>
+          <span class="bl"></span>
+          <span class="br"></span>
+        </div>
+        <div class="camera-iris" id="cameraIris"></div>
+        <div class="camera-flash-local" id="cameraFlashLocal"></div>
+      </div>
+
+      <!-- Clapperboard hotspot: click near "TAKE" to call a take — a
+           contained impact ring plus a rising TAKE-n marker, nothing else
+           on the page moves -->
+      <div class="clapper-hotspot" id="clapperHotspot" aria-hidden="true">
+        <div class="clap-thud" id="clapThud"></div>
+        <div class="take-counter" id="takeCounter">TAKE 1</div>
+      </div>
+
+      <!-- Always-on ambient: a gleam drifting across the clapperboard, and
+           the studio light twinkling with faint rays — both play on a loop
+           with no hover needed -->
+      <div class="clapper-idle-shine" aria-hidden="true"></div>
+      <div class="light-idle-sparkle" aria-hidden="true"></div>
+      <div class="light-idle-haze" aria-hidden="true"></div>
+
+      <!-- Top Center Logo Section -->
+      <header class="header-section">
+        <div class="logo-container reveal" style="--d:0; --md:0">
+          <div class="logo-img-wrap">
+            <img src="assets/inshot-logo.png" alt="InShot Media" class="logo-img">
+          </div>
+        </div>
+        <div class="tagline reveal" style="--d:1; --md:1">CRAFTING STORIES. BUILDING BRANDS.</div>
+      </header>
+
+      <!-- Main Hero Headline Section -->
+      <main class="hero-section">
+        <div class="hero-title-container">
+          <h1 class="hero-title coming reveal-mask" style="--d:2; --md:2"><span class="mask-inner"><span class="letter-reveal" style="--i:0">C</span><span
+              class="letter-reveal" style="--i:1">O</span><span class="letter-reveal" style="--i:2">M</span><span
+              class="letter-reveal" style="--i:3">I</span><span class="letter-reveal" style="--i:4">N</span><span
+              class="letter-reveal" style="--i:5">G</span><span class="sparkle">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5Z" fill="#FFF" />
+              </svg>
+            </span></span></h1>
+          <h1 class="hero-title soon reveal-mask" style="--d:3; --md:3"><span class="mask-inner shine-text">SOON</span></h1>
+          <div class="hero-light-sweep" aria-hidden="true"></div>
+        </div>
+      </main>
+
+      <!-- Description & CTA Section -->
+      <section class="description-section">
+        <p class="description-text reveal" style="--d:4; --md:4">
+          <span class="highlight">InShot Media</span> website is currently under development. <br>
+          We're building a premium landing page to showcase <br>
+          our work, services, and brand.
+        </p>
+
+        <div class="cta-container reveal" style="--d:5; --md:5">
+          <a href="#" class="cta-button" id="cta-button">
+            <span class="cta-fill"></span>
+            <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+            <span class="cta-label">STAY TUNED</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Services Row Section -->
+      <section class="services-section">
+        <div class="services-row">
+          <!-- Item 1: Industrial Documentary -->
+          <div class="service-item reveal-simple" style="--d:6; --md:0">
+            <div class="service-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                <circle cx="12" cy="13" r="3.5" />
+              </svg>
+            </div>
+            <div class="service-title">Industrial<br>Documentary</div>
+          </div>
+
+
+
+          <!-- Item 2: Corporate Films -->
+          <div class="service-item reveal-simple" style="--d:7; --md:1">
+            <div class="service-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M23 7l-7 5 7 5V7z" />
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+              </svg>
+            </div>
+            <div class="service-title">Corporate<br>Films</div>
+          </div>
+
+
+
+          <!-- Item 3: Branding -->
+          <div class="service-item reveal-simple" style="--d:8; --md:2">
+            <div class="service-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M6 3h12l4 6-10 13L2 9Z" />
+                <path d="M11 3L8 9l4 13" />
+                <path d="M13 3l3 6-4 13" />
+              </svg>
+            </div>
+            <div class="service-title">Branding</div>
+          </div>
+
+
+
+          <!-- Item 4: Graphic & Web Design -->
+          <div class="service-item reveal-simple" style="--d:9; --md:3">
+            <div class="service-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+                stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="13" rx="2" />
+                <path d="M12 16v4M8 20h8M6 7h12M6 10h5M6 13h3" />
+              </svg>
+            </div>
+            <div class="service-title">Graphic &<br>Web Design</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer Overlay Section -->
+      <footer class="footer-overlay">
+        <div class="footer-qr reveal-simple" style="--d:10; --md:0">
+          <img src="assets/qr-code.png" alt="Scan to connect with InShot Media">
+        </div>
+        <span class="footer-qr-label reveal-simple" style="--d:10; --md:1">SCAN TO CONNECT</span>
+        <div class="footer-columns">
+          <!-- Let's Connect Column -->
+          <div class="footer-column connect reveal-simple" style="--d:10; --md:2">
+            <h3 class="footer-header">LET'S CONNECT</h3>
+            <div class="connect-items">
+              <div class="connect-item">
+                <svg class="connect-icon" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.01z" />
+                </svg>
+                <span>+91 96387 77938</span>
+              </div>
+              <div class="connect-item">
+                <svg class="connect-icon" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.01z" />
+                </svg>
+                <span>+91 94995 24118</span>
+              </div>
+              <div class="connect-item">
+                <svg class="connect-icon" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5z" />
+                </svg>
+                <span>inshotmedia.in@gmail.com</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="footer-divider-line"></div>
+
+          <!-- Follow Us Column -->
+          <div class="footer-column social reveal-simple" style="--d:11; --md:3">
+            <h3 class="footer-header">FOLLOW US</h3>
+            <div class="social-icons">
+              <a href="#" class="social-icon" aria-label="Instagram">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                </svg>
+              </a>
+              <a href="#" class="social-icon" aria-label="Facebook">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                </svg>
+              </a>
+              <a href="#" class="social-icon" aria-label="LinkedIn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                  <rect x="2" y="9" width="4" height="12" />
+                  <circle cx="4" cy="4" r="2" />
+                </svg>
+              </a>
+              <a href="#" class="social-icon" aria-label="YouTube">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path
+                    d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z" />
+                  <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="footer-divider-line"></div>
+
+          <!-- Based In Column -->
+          <div class="footer-column based-in reveal-simple" style="--d:12; --md:4">
+            <div class="location-item">
+              <svg class="footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <span>Rajkot | Ahmedabad | Amreli</span>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <!-- /.focus-frame -->
+
+    <!-- Bottom cinematic tagline bar: shown only on tablet/mobile -->
+    <div class="footer-bottom-bar reveal-simple" style="--md:5" aria-hidden="true">
+      WE DON'T JUST CREATE VIDEOS. WE CREATE <span>IMPACT.</span>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================================
+    // SIGNATURE INTRO: "Focus Pull Reveal"
+    // The photo is visible immediately, already zoomed slightly and out of
+    // focus (.pre-focus). Shortly after paint we pull it sharp over ~0.6s —
+    // like a lens racking onto its subject. The instant focus locks:
+    //   - a micro shutter-click scale pulse fires
+    //   - the studio light switches on
+    //   - the headline's letter-by-letter entrance begins
+    // One continuous motion, not separate disconnected steps.
+    // =====================================================================
+    const focusFrame = document.getElementById('focusFrame');
+    const mainContainer = document.getElementById('mainContainer');
+    const spotlightGlow = document.getElementById('spotlightGlow');
+    const spotlightSpill = document.getElementById('spotlightSpill');
+
+    const FOCUS_PULL_DELAY = 120;   // brief hold so the out-of-focus start is actually seen
+    const FOCUS_PULL_DURATION = 600; // must match the .focus-frame transition duration in CSS
+
+    window.addEventListener('load', () => {
+      // start the rack focus shortly after paint
+      setTimeout(() => {
+        focusFrame.classList.remove('pre-focus');
+      }, FOCUS_PULL_DELAY);
+
+      // the instant focus locks: shutter-click pulse + lamp on + content begins
+      setTimeout(() => {
+        focusFrame.classList.add('shutter-pulse');
+        mainContainer.classList.add('is-ready');
+        spotlightGlow.classList.add('on');
+        spotlightSpill.classList.add('on');
+      }, FOCUS_PULL_DELAY + FOCUS_PULL_DURATION);
+    });
+
+    // ---- Cursor-following spotlight glow ----
+    // Kept as its own low-opacity layer (not a transform on the whole
+    // container) so the headline text stays perfectly sharp.
+    const container = document.getElementById('mainContainer');
+    const glow = document.getElementById('cursorGlow');
+    let glowX = 512, glowY = 288, glowTX = 512, glowTY = 288;
+
+    container.addEventListener('mousemove', (e) => {
+      const rect = container.getBoundingClientRect();
+      const scale = parseFloat(getComputedStyle(container).getPropertyValue('--scale')) || 1;
+      glowTX = (e.clientX - rect.left) / scale;
+      glowTY = (e.clientY - rect.top) / scale;
+      glow.style.opacity = '1';
+    });
+    container.addEventListener('mouseleave', () => {
+      glow.style.opacity = '0';
+    });
+
+    function animateGlow() {
+      glowX += (glowTX - glowX) * 0.08;
+      glowY += (glowTY - glowY) * 0.08;
+      glow.style.transform = `translate3d(${glowX - 260}px, ${glowY - 260}px, 0)`;
+      requestAnimationFrame(animateGlow);
+    }
+    animateGlow();
+
+    // ---- Magnetic CTA button ----
+    const cta = document.getElementById('cta-button');
+    cta.addEventListener('mousemove', (e) => {
+      const rect = cta.getBoundingClientRect();
+      const relX = e.clientX - rect.left - rect.width / 2;
+      const relY = e.clientY - rect.top - rect.height / 2;
+      cta.style.transform = `translate(${relX * 0.25}px, ${relY * 0.35}px)`;
+    });
+    cta.addEventListener('mouseleave', () => {
+      cta.style.transform = 'translate(0, 0)';
+    });
+
+    // ---- Ripple + camera-shutter flash burst on CTA click ----
+    const shutterFlash = document.getElementById('shutterFlash');
+    cta.addEventListener('click', (e) => {
+      e.preventDefault();
+      const rect = cta.getBoundingClientRect();
+      const ripple = document.createElement('span');
+      ripple.className = 'ripple';
+      ripple.style.left = `${e.clientX - rect.left}px`;
+      ripple.style.top = `${e.clientY - rect.top}px`;
+      cta.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 650);
+
+      // a quick camera-shutter flash across the whole frame — ties the
+      // click feedback back to the camera-iris identity of the page
+      shutterFlash.classList.remove('fire');
+      // force reflow so the animation can restart on rapid re-clicks
+      void shutterFlash.offsetWidth;
+      shutterFlash.classList.add('fire');
+    });
+
+    // ---- Camera hotspot: hover to "take a photo" ----
+    // Every element here lives inside the small hotspot box only, so
+    // nothing else on the page ever moves — just the camera's own reaction.
+    const cameraHotspot = document.getElementById('cameraHotspot');
+    const cameraAf = document.getElementById('cameraAf');
+    const cameraIris = document.getElementById('cameraIris');
+    const cameraFlashLocal = document.getElementById('cameraFlashLocal');
+
+    function fireCameraShot() {
+      cameraAf.classList.remove('active');
+      void cameraAf.offsetWidth;
+      cameraAf.classList.add('active');
+
+      cameraIris.classList.remove('snap');
+      void cameraIris.offsetWidth;
+      cameraIris.classList.add('snap');
+
+      cameraFlashLocal.classList.remove('pop');
+      void cameraFlashLocal.offsetWidth;
+      cameraFlashLocal.classList.add('pop');
+
+      const chip = document.createElement('div');
+      chip.className = 'photo-chip eject';
+      cameraHotspot.appendChild(chip);
+      setTimeout(() => chip.remove(), 1200);
+    }
+
+    cameraHotspot.addEventListener('mouseenter', fireCameraShot);
+    cameraHotspot.addEventListener('click', fireCameraShot);
+    cameraHotspot.addEventListener('mouseleave', () => {
+      cameraAf.classList.remove('active');
+    });
+
+    // ---- Clapperboard hotspot: click near "TAKE" to call a take ----
+    // A contained impact ring + rising "TAKE n" marker, scoped strictly to
+    // this corner of the frame — the rest of the page stays perfectly still.
+    const clapperHotspot = document.getElementById('clapperHotspot');
+    const clapThud = document.getElementById('clapThud');
+    const takeCounter = document.getElementById('takeCounter');
+    let takeNumber = 1;
+
+    clapperHotspot.addEventListener('click', (e) => {
+      const rect = clapperHotspot.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const clickY = e.clientY - rect.top;
+
+      const ring = document.createElement('div');
+      ring.className = 'clap-ring expand';
+      ring.style.left = `${clickX}px`;
+      ring.style.top = `${clickY}px`;
+      clapperHotspot.appendChild(ring);
+      setTimeout(() => ring.remove(), 650);
+
+      const angles = [-30, -8, 14, 34];
+      angles.forEach((deg) => {
+        const streak = document.createElement('div');
+        streak.className = 'clap-streak go';
+        streak.style.left = `${clickX}px`;
+        streak.style.top = `${clickY}px`;
+        streak.style.transform = `rotate(${deg}deg)`;
+        clapperHotspot.appendChild(streak);
+        setTimeout(() => streak.remove(), 450);
+      });
+
+      clapThud.classList.remove('hit');
+      void clapThud.offsetWidth;
+      clapThud.classList.add('hit');
+
+      takeCounter.textContent = `TAKE ${takeNumber}`;
+      takeNumber += 1;
+      takeCounter.classList.remove('pop');
+      void takeCounter.offsetWidth;
+      takeCounter.classList.add('pop');
+    });
+
+    // ---- Magnetic hover for service icons ----
+    // Mirrors the CTA's magnetic pull at a much smaller scale, so the
+    // whole services row feels responsive rather than static.
+    document.querySelectorAll('.service-item').forEach((item) => {
+      item.addEventListener('mousemove', (e) => {
+        const rect = item.getBoundingClientRect();
+        const relX = e.clientX - rect.left - rect.width / 2;
+        const relY = e.clientY - rect.top - rect.height / 2;
+        item.style.transform = `translate(${relX * 0.06}px, ${relY * 0.1 - 3}px)`;
+      });
+      item.addEventListener('mouseleave', () => {
+        item.style.transform = 'translate(0, 0)';
+      });
+    });
+
+    // =====================================================================
+    // SCROLL REVEAL (MOBILE/TABLET)
+    // Uses IntersectionObserver to trigger animations when elements scroll
+    // into view. On desktop, they'll simply trigger immediately if visible.
+    // =====================================================================
+    const observerOptions = {
+      root: null,
+      rootMargin: '0px 0px -10% 0px', // Trigger slightly before it comes into view fully
+      threshold: 0.1
+    };
+    
+    const observer = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal, .reveal-simple, .reveal-mask').forEach(el => {
+      observer.observe(el);
+    });
+
+  </script>
+</body>
+
+</html>
